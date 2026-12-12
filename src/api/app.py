@@ -38,7 +38,9 @@ from src.eda.dashboard import load_dashboard_reference
 
 LOGGER = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-MAX_REQUEST_BYTES = 6 * 1024 * 1024  # Multipart envelope; CSV itself remains 5 MiB.
+# Leave multipart overhead above a 4 MiB file while staying below Vercel's
+# default 4.5 MB request-body limit.
+MAX_REQUEST_BYTES = MAX_UPLOAD_BYTES + 128 * 1024
 
 
 class RequestSafetyMiddleware:

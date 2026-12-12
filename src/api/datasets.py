@@ -22,7 +22,7 @@ from src.eda.dashboard import build_dashboard_data, load_dashboard_reference
 def read_dataset(content: bytes, table: str = "") -> tuple[pd.DataFrame, dict]:
     """Read CSV or an in-memory, query-only SQLite ordinary table. No SQL uploads."""
     if len(content) > MAX_UPLOAD_BYTES:
-        raise TelemetryLimitError("Dataset exceeds the 5 MiB upload limit")
+        raise TelemetryLimitError("Dataset exceeds the 4 MiB upload limit")
     if content.startswith(b"SQLite format 3\x00"):
         if not hasattr(sqlite3.Connection, "deserialize"):
             raise TelemetryValidationError("This Python lacks safe in-memory SQLite import; export the table as CSV")

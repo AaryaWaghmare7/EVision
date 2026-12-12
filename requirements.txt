@@ -1,9 +1,3 @@
-# Research and test environment; inference versions have one source of truth.
+# Standard root dependency file used by Vercel's Python runtime.
+# Keep production packages in one pinned source of truth.
 -r requirements-api.txt
-matplotlib
-seaborn
-jupyter
-ipykernel
-pytest
-# HTTP endpoint tests; not needed by the running service.
-httpx==0.28.1

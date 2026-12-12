@@ -287,7 +287,7 @@ byId("csv-form").addEventListener("submit", async (event) => {
     const file = input.files[0];
     if (!file) throw new Error("Choose a telemetry CSV before analyzing.");
     if (file.size === 0) throw new Error("CSV is empty. Provide a header and at least one sensor observation.");
-    if (file.size > 5 * 1024 * 1024) throw new Error("CSV exceeds the 5 MiB upload limit");
+    if (file.size > 4 * 1024 * 1024) throw new Error("CSV exceeds the 4 MiB upload limit");
     const upload = new FormData();
     upload.append("file", file);
     // Browser supplies Content-Type and the multipart boundary; do not set them.
@@ -360,7 +360,7 @@ byId("dataset-form").addEventListener("submit", async (event) => {
       card.appendChild(title); reports.appendChild(card);
       byId("dataset-status").textContent = `Processing ${file.name}…`;
       try {
-        if (!file.size || file.size > 5 * 1024 * 1024) throw new Error("Use a nonempty file no larger than 5 MiB.");
+        if (!file.size || file.size > 4 * 1024 * 1024) throw new Error("Use a nonempty file no larger than 4 MiB.");
         const upload = new FormData();
         Object.entries({file, mode, table, mapping, normalized, labels_confirmed: labels}).forEach(([key, value]) => upload.append(key, value));
         const result = await requestJSON("/analyze-dataset", {method: "POST", body: upload});

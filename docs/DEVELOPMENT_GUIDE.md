@@ -32,11 +32,11 @@ and the footer's Reduce motion control disable movement. Offscreen scroll work
 is detached and observers/listeners are cleaned up on page exit; forms never
 depend on motion. This is a 2D cutout, not simulated 3D rotation.
 
-For research notebooks and all tests, install `requirements.txt` instead; it
-includes the same runtime pins plus research/test dependencies:
+For tests, install `requirements-dev.txt`. For notebooks and EDA work, install
+`requirements-research.txt`; both include the production runtime pins:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-research.txt
 python -m pytest -q
 python scripts/smoke_test_nev_inference.py
 python scripts/smoke_test_localhost.py --base-url http://127.0.0.1:8012
@@ -83,8 +83,9 @@ Run each step only after the previous command succeeds. An existing `.venv` must
 also use Python 3.13; if it does not, stop and select/create a compatible environment
 without overwriting local work. Calling its Python directly avoids changing
 PowerShell's execution policy. In VS Code, select that interpreter locally.
-For inference only, `requirements-api.txt` is sufficient; `requirements.txt`
-includes it plus the research/test dependencies. No new package was installed
+For inference only, root `requirements.txt` or `requirements-api.txt` is
+sufficient; tests use `requirements-dev.txt`, and notebooks use
+`requirements-research.txt`. No new package was installed
 for the animation; no Node/GSAP/CDN dependency is needed to run EVision.
 
 Keep the server terminal open. In a second PowerShell window:
@@ -144,9 +145,10 @@ Blank/duplicate headers, missing sensors, malformed records and blank,
 nonnumeric, nonfinite or invalid-range sensor values reject the entire upload.
 No row is silently dropped, imputed or clipped at the API boundary.
 
-Limits: 5 MiB CSV / 20,000 observations / first 1,000 row predictions, with
-whole-file summaries. Total multipart request bytes are bounded at 6 MiB before
-parsing, including chunked requests; manual request bodies are limited to 16 KiB.
+Limits: 4 MiB CSV / 20,000 observations / first 1,000 row predictions, with
+whole-file summaries. Total multipart request bytes are bounded at 4 MiB +
+128 KiB before parsing, including chunked requests; manual request bodies are
+limited to 16 KiB.
 Uploads are not retained by the app; the framework may spool temporary files.
 
 ## Reliability, dataset workflows and security
@@ -188,7 +190,7 @@ SQLite `deserialize` must use CSV exports. Keep Python/SQLite patched; this is
 not an operating-system sandbox for arbitrary hostile databases.
 
 The UI handles at most five files **sequentially and separately**, each limited
-to 5 MiB, 20,000 rows, 100 columns and 128-character headers. There is no merge,
+to 4 MiB, 20,000 rows, 100 columns and 128-character headers. There is no merge,
 row deletion, implicit unit conversion or automatic retraining. An optional
 mapping is an explicit JSON object from canonical model feature to source
 column; it cannot map labels or override an existing canonical feature.
@@ -220,8 +222,11 @@ as a Bearer header and cleared by clearing the field/reloading; never include
 it in screenshots, URLs, Git or bug reports. No default token is supplied.
 
 Production mode (`EVISION_MODE=production`) additionally requires explicit
-`EVISION_ALLOWED_HOSTS` (comma-separated hostnames, no scheme/port) and refuses
-startup without the token. Every POST is then protected and interactive docs/
+`EVISION_ALLOWED_HOSTS` (comma-separated exact hostnames, no scheme, port, path
+or wildcard); malformed values are rejected. Add each Vercel preview hostname
+after it is created, then add the verified production hostname. An API token is
+optional for service clients and must not be embedded in browser code. Without
+one, same-origin/Host checks are not user authentication. Interactive docs/
 OpenAPI are disabled. No accounts, passwords, cookies, roles, private history or
 admin operations are implemented. This is a **shared single-operator token gate**,
 not a multi-user authorization/session solution; rotation/revocation is manual
@@ -238,7 +243,7 @@ hash is checked **before** deserialization; only trusted backend-controlled
 artifacts are permitted. A hash is not a substitute for a trusted supply chain.
 
 Limits are 60 manual requests/minute/client and 20 upload requests/minute/client,
-with two concurrent uploads per process, 16 KiB JSON and 6 MiB total multipart
+with two concurrent uploads per process, 16 KiB JSON and 4 MiB + 128 KiB total multipart
 bodies. HTTP 429 includes Retry-After. These **in-memory single-worker controls**
 are not distributed rate limiting or a hard CPU/memory sandbox. Production still
 requires approved TLS, trusted proxy configuration, ingress limits, shared rate

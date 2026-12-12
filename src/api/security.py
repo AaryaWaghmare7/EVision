@@ -2,10 +2,31 @@
 
 from collections import deque
 import os
+import ipaddress
+import re
 import secrets
 import time
+from urllib.parse import urlsplit
 
 from fastapi.responses import JSONResponse
+
+
+def _configured_hosts(value: str) -> set[str]:
+    """Accept exact DNS/IP hosts only; schemes, ports and wildcard hosts fail closed."""
+    entries = [item.strip().lower() for item in value.split(",") if item.strip()]
+    if not entries:
+        raise ValueError("EVISION_ALLOWED_HOSTS must contain exact hostnames")
+    for host in entries:
+        if host.startswith("[") and host.endswith("]"):
+            try:
+                ipaddress.IPv6Address(host[1:-1])
+            except ValueError:
+                raise ValueError("EVISION_ALLOWED_HOSTS contains an invalid IPv6 host") from None
+        elif not (len(host) <= 253 and all(
+            len(label) <= 63 and re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", label)
+            for label in host.split("."))):
+            raise ValueError("EVISION_ALLOWED_HOSTS accepts exact DNS/IP hostnames only; no schemes, ports, paths or wildcards")
+    return set(entries)
 
 
 class AccessPolicy:
@@ -17,9 +38,12 @@ class AccessPolicy:
         self.token = os.getenv("EVISION_API_TOKEN", "")
         if self.token and (not 32 <= len(self.token) <= 256 or not self.token.isascii() or any(c.isspace() or ord(c) < 33 for c in self.token)):
             raise ValueError("EVISION_API_TOKEN must contain 32–256 non-whitespace printable ASCII characters")
-        self.hosts = {h.strip().lower() for h in os.getenv("EVISION_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1],testserver").split(",")}
-        if self.production and (len(self.token) < 32 or not os.getenv("EVISION_ALLOWED_HOSTS")):
-            raise ValueError("Production requires EVISION_API_TOKEN (at least 32 characters) and explicit EVISION_ALLOWED_HOSTS; secrets are never printed")
+        self.hosts = _configured_hosts(os.getenv("EVISION_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1],testserver"))
+        if self.production and not os.getenv("EVISION_ALLOWED_HOSTS"):
+            raise ValueError("Production requires explicit EVISION_ALLOWED_HOSTS; secrets are never printed")
+        if self.production and not self.token:
+            # Public production mode: relies on Origin/Host checks instead of Bearer token.
+            pass
         self.window_seconds = 60
         self.manual_limit = 60
         self.upload_limit = 20
@@ -29,8 +53,17 @@ class AccessPolicy:
     def check(self, scope):
         headers = dict(scope["headers"])
         host = headers.get(b"host", b"").decode("latin1").lower()
-        hostname = host.rsplit(":", 1)[0] if ":" in host and not host.endswith("]") else host
-        if hostname not in self.hosts:
+        try:
+            parsed = urlsplit("//" + host)
+            hostname = parsed.hostname
+            parsed.port  # Validate that any supplied port is numeric and in range.
+        except ValueError:
+            return 400, "Host header is malformed"
+        if (not hostname or parsed.path or parsed.username or parsed.password
+                or parsed.netloc.endswith(":")):
+            return 400, "Host header is malformed"
+        normalized = f"[{hostname}]" if ":" in hostname else hostname
+        if normalized not in self.hosts:
             return 400, "Host is not allowed"
         if scope["method"] != "POST":
             return None

@@ -305,13 +305,24 @@ test('CSV validation error clears stale summary and permits corrected upload', a
 
 test('missing, empty and oversized CSV are not sent for inference', async () => {
   const {element,calls} = await setup();
-  for (const files of [[], [{size:0}], [{size:5*1024*1024+1}]]) {
+  for (const files of [[], [{size:0}], [{size:4*1024*1024+1}]]) {
     element('telemetry-file').files=files;
     await element('csv-form').trigger('submit');
     assert.ok(element('csv-error').textContent);
     assert.equal(element('telemetry-file').disabled,false);
   }
   assert.equal(calls.filter(call=>call.url==='/analyze-csv').length,0);
+});
+
+test('CSV larger than 4 MiB is rejected before upload and the limit is visible', async () => {
+  const {element,calls} = await setup();
+  element('telemetry-file').files=[{name:'large.csv',size:4*1024*1024+1}];
+  await element('csv-form').trigger('submit');
+  assert.match(element('csv-error').textContent,/4 MiB/);
+  assert.equal(calls.filter(call=>call.url==='/analyze-csv').length,0);
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname,'../../src/api/static/index.html'),'utf8');
+  assert.match(html,/Maximum CSV file size: 4 MiB/);
 });
 
 test('network and non-JSON errors are readable, not raw HTML or stale results', async () => {

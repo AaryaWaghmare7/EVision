@@ -16,7 +16,7 @@ from src.data.nev_fault import NEV_CLASSES, NEV_FEATURES, NORMALIZED_RANGE_TOLER
 from src.prediction.nev_fault import predict_nev_faults
 from src.eda.dashboard import build_dashboard_data, load_dashboard_reference
 
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 MAX_CSV_ROWS = 20_000
 MAX_ROW_PREDICTIONS = 1_000
 MAX_COLUMNS = 100
@@ -39,7 +39,7 @@ def parse_telemetry_csv(content: bytes) -> pd.DataFrame:
     dropped, imputed, scaled or persisted. Parsing notes live in DataFrame attrs.
     """
     if len(content) > MAX_UPLOAD_BYTES:
-        raise TelemetryLimitError("CSV exceeds the 5 MiB upload limit")
+        raise TelemetryLimitError("CSV exceeds the 4 MiB upload limit")
     try:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError as error:

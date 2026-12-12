@@ -1,0 +1,6 @@
+# Notebook and EDA tools; install only for research workflows.
+-r requirements-dev.txt
+matplotlib
+seaborn
+jupyter
+ipykernel

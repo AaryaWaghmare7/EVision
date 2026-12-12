@@ -143,7 +143,8 @@ terminal running. Use FastAPI rather than opening `index.html` directly.
 No raw dataset is needed for inference. Download the included sample CSV to try
 the upload workflow.
 
-For tests, install `requirements.txt` and run `python -m pytest -q`.
+For tests, install `requirements-dev.txt` and run `python -m pytest -q`.
+For notebooks and EDA dependencies, install `requirements-research.txt`.
 See the [development guide](docs/DEVELOPMENT_GUIDE.md) for Windows PowerShell
 instructions, input contracts, verification commands, access configuration, and
 safe collaboration. **No GitHub Actions CI workflow is configured yet.**
@@ -161,7 +162,7 @@ safe collaboration. **No GitHub Actions CI workflow is configured yet.**
 | `GET /analytics/reference` | Original NEV aggregate reference, clearly separate from uploads |
 | `GET /docs` | Interactive API documentation in local mode; disabled in production mode |
 
-Uploads are bounded to 5 MiB, 20,000 observations, and 100 columns. Returned row
+Uploads are bounded to 4 MiB, 20,000 observations, and 100 columns. Returned row
 predictions are capped at 1,000; whole-file analytics use all observations.
 Invalid inference inputs reject the upload rather than being silently clipped
 or deleted. Uploaded labels are ignored for prediction; evaluation validates

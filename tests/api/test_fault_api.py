@@ -83,6 +83,45 @@ def test_request_limit_precedes_multipart_inference(client, monkeypatch, chunked
     assert "predictions" not in response.json()
 
 
+def test_csv_upload_exact_four_mib_is_accepted_and_larger_is_rejected(client, monkeypatch):
+    # Spread padding over ignored columns so each CSV field stays under the
+    # standard parser field-size limit while the sensor row remains valid.
+    extra_headers = [f"extra_{index}" for index in range(40)]
+    headers = (*NEV_FEATURES, *extra_headers)
+    base_row = [0.35, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, *([""] * 40)]
+    base = csv_content([base_row], headers)
+    padding = telemetry.MAX_UPLOAD_BYTES - len(base)
+    assert 0 <= padding <= 40 * 105_000
+    values = [" "] * 40
+    for index in range(40):
+        take = min(105_000, padding)
+        values[index] = " " * take
+        padding -= take
+    exact = csv_content([[0.35, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, *values]], headers)
+    assert len(exact) == 4 * 1024 * 1024
+    accepted = client.post("/analyze-csv", files={"file": ("sensors.csv", exact, "text/csv")})
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["rows_analyzed"] == 1
+
+    oversized = exact + b" "
+    rejected = client.post("/analyze-csv", files={"file": ("sensors.csv", oversized, "text/csv")})
+    assert rejected.status_code == 413
+    assert "4 MiB" in rejected.json()["detail"]
+
+
+def test_multipart_envelope_allows_four_mib_file_and_stays_under_vercel_default(client):
+    from src.api import app as app_module
+    assert app_module.MAX_REQUEST_BYTES == 4 * 1024 * 1024 + 128 * 1024
+    assert app_module.MAX_REQUEST_BYTES < 4_500_000
+
+
+def test_non_csv_and_invalid_csv_never_reach_inference(client, monkeypatch):
+    from src.api import app as app_module
+    monkeypatch.setattr(app_module, "predict_nev_faults", lambda *_: pytest.fail("inference called"))
+    invalid = client.post("/analyze-csv", files={"file": ("bad.exe", b"not a csv", "application/octet-stream")})
+    assert invalid.status_code == 422
+
+
 def test_basic_security_headers_and_manual_body_limit(client):
     response = client.get("/")
     assert response.headers["x-content-type-options"] == "nosniff"

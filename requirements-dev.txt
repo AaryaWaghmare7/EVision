@@ -1,0 +1,4 @@
+# Local tests and development tooling; not installed by the production runtime.
+-r requirements.txt
+pytest
+httpx==0.28.1

@@ -9,7 +9,8 @@ provides proof-of-concept NEV fault diagnosis. RUL has contracts only.
 - `README.md` explains the project goal, setup, and how to use the repository.
 - `PROJECT_PLAN.md` and `DECISIONS.md` record scope, evidence and approval boundaries.
 - `AGENTS.md` gives Codex project-specific instructions.
-- `requirements.txt` lists Python packages needed for development.
+- `requirements.txt` is the production dependency file; `requirements-dev.txt`
+  and `requirements-research.txt` add test and notebook tools.
 - `.gitignore` excludes datasets, other model artifacts, caches and private
   settings, with an explicit exception for the small approved NEV inference pipeline.
 

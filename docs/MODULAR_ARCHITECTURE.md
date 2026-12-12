@@ -34,8 +34,9 @@ hosts and a token and disables interactive docs. These controls are not
 multi-user authentication or comprehensive production-security certification.
 Calibration, safety assessment and public deployment remain outside the MVP.
 See [configuration and limitations](DEVELOPMENT_GUIDE.md). A streaming ASGI guard
-bounds multipart request bytes at 6 MiB before parsing (including chunked input),
-in addition to the existing 5 MiB CSV limit. Manual bodies are capped at 16 KiB.
+bounds multipart request bytes at 4 MiB + 128 KiB before parsing (including
+chunked input), in addition to the 4 MiB CSV file limit. Manual bodies are
+capped at 16 KiB.
 Basic security response headers are provided, but these controls do not replace
 hosting-level ingress/concurrency protection. Uploads are not retained, although
 the framework may use a temporary spool file during request processing.

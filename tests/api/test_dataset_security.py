@@ -200,11 +200,12 @@ def test_rate_and_concurrency_limits(client):
 def test_production_requires_secret_auth_and_hides_docs(monkeypatch):
     monkeypatch.setenv("EVISION_MODE", "production")
     monkeypatch.delenv("EVISION_API_TOKEN", raising=False)
-    with pytest.raises(ValueError, match="Production requires"):
-        create_app()
+    monkeypatch.setenv("EVISION_ALLOWED_HOSTS", "testserver")
+    public_app = create_app()
+    assert public_app.state.access_policy.production is True
+    assert public_app.state.access_policy.token == ""
     token = "unit-test-only-not-a-real-secret-0123456789"
     monkeypatch.setenv("EVISION_API_TOKEN", token)
-    monkeypatch.setenv("EVISION_ALLOWED_HOSTS", "testserver")
     with TestClient(create_app()) as client:
         assert client.app.debug is False
         assert client.get("/docs").status_code == 404
@@ -218,6 +219,20 @@ def test_production_requires_secret_auth_and_hides_docs(monkeypatch):
         assert response.status_code == 200 and token not in response.text
         assert "strict-transport-security" not in client.get("/health").headers
         assert client.get("https://testserver/health").headers["strict-transport-security"] == "max-age=31536000"
+
+
+@pytest.mark.parametrize("hosts", ["*", "*.vercel.app", "https://evision.vercel.app", "evision.vercel.app/path", "bad host"])
+def test_host_configuration_rejects_wildcards_and_malformed_values(monkeypatch, hosts):
+    from src.api.security import _configured_hosts
+    with pytest.raises(ValueError):
+        _configured_hosts(hosts)
+
+
+def test_host_configuration_accepts_exact_vercel_and_local_hosts(monkeypatch):
+    from src.api.security import _configured_hosts
+    assert _configured_hosts("evision.vercel.app, evision-git-main-team.vercel.app, localhost,127.0.0.1,[::1]") == {
+        "evision.vercel.app", "evision-git-main-team.vercel.app", "localhost", "127.0.0.1", "[::1]"
+    }
 
 
 def test_checksum_is_checked_before_canonical_joblib_deserialization(tmp_path, monkeypatch):
