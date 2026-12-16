@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090B">
+  <meta name="description" content="EVision research pages: dataset explorer, exploratory analysis and model evaluation.">
+  <title>EVision Research | Dataset Explorer</title>
+  <link rel="stylesheet" href="/static/styles.css?v=evision-2">
+  <link rel="stylesheet" href="/static/research-pages.css?v=research-1">
+  <script src="/static/research-pages.js?v=research-1" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner research-topbar">
+      <a class="brand" href="/" aria-label="EVision home">
+        <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
+        <span><strong>EV<span class="brand-accent">ision</span></strong><span class="brand-subtitle">AI-Powered EV Predictive Maintenance</span></span>
+      </a>
+      <nav class="topnav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/dataset" data-nav="dataset">Dataset</a>
+        <a href="/eda" data-nav="eda">EDA</a>
+        <a href="/models" data-nav="models">Model Lab</a>
+        <a href="/#diagnostics">Diagnostics</a>
+      </nav>
+      <span class="status-chip"><span class="status-dot"></span>Research workspace</span>
+    </div>
+  </header>
+  <main class="app-shell research-shell">
+    <div class="research-intro">
+      <p class="eyebrow">RESEARCH &amp; EXPERIMENTS</p>
+      <h1 id="research-title">Dataset <span>Explorer.</span></h1>
+      <p id="research-subtitle">Inspect the data behind the predictive-maintenance investigation.</p>
+      <div class="research-tabs" aria-label="Research pages">
+        <a href="/dataset" data-nav="dataset">02 <span>Dataset Explorer</span></a>
+        <a href="/eda" data-nav="eda">03 <span>Exploratory Analysis</span></a>
+        <a href="/models" data-nav="models">04 <span>Model Laboratory</span></a>
+      </div>
+    </div>
+
+    <section class="research-page" data-page="dataset">
+      <div class="research-section-heading">
+        <div><p class="eyebrow">EXPERIMENT 1 · EVIOT-PREDICTIVEMAINT</p><h2>Dataset overview</h2></div>
+        <span class="neutral-tag">Failure probability study</span>
+      </div>
+      <div class="research-metrics">
+        <article class="card research-metric"><span>Observations</span><strong>175,393</strong><small>Rows in the supplied dataset</small></article>
+        <article class="card research-metric"><span>Total columns</span><strong>30</strong><small>24 approved operational inputs + 6 excluded fields</small></article>
+        <article class="card research-metric"><span>Model inputs</span><strong>24</strong><small>Fixed feature allowlist</small></article>
+        <article class="card research-metric"><span>Failure prevalence</span><strong>9.88%</strong><small>17,332 of 175,393 records</small></article>
+      </div>
+      <div class="research-grid two">
+        <article class="card research-card">
+          <div class="card-heading"><div><p class="eyebrow">TARGET DISTRIBUTION</p><h3>Failure_Probability</h3></div><span class="neutral-tag">Full dataset</span></div>
+          <p class="small">The positive class is relatively uncommon. Accuracy alone can therefore make a model look useful even when it misses failures.</p>
+          <div id="dataset-target-chart" class="research-chart" role="img" aria-label="Failure and no-failure class counts"></div>
+          <div class="research-legend"><span><i class="legend-dot neutral"></i>No Failure · 158,061</span><span><i class="legend-dot red"></i>Failure · 17,332</span></div>
+        </article>
+        <article class="card research-card">
+          <div class="card-heading"><div><p class="eyebrow">VALIDATION DESIGN</p><h3>Chronological holdout</h3></div><span class="neutral-tag">No shuffling</span></div>
+          <p class="small">Records were ordered by Timestamp. The earliest 80% was used for training and exploratory calculations; the latest 20% was reserved for testing.</p>
+          <div class="split-visual"><div class="split-train"><strong>80%</strong><span>140,314 rows</span><small>13,850 failures</small></div><div class="split-test"><strong>20%</strong><span>35,079 rows</span><small>3,482 failures</small></div></div>
+          <div class="research-callout">Failure prevalence remained similar: 9.871% in the earlier partition and 9.926% in the later partition.</div>
+        </article>
+      </div>
+      <article class="card research-card">
+        <div class="card-heading"><div><p class="eyebrow">FEATURE INVENTORY</p><h3>Approved operational inputs</h3></div><span class="neutral-tag">24 features</span></div>
+        <label class="research-search-label" for="feature-search">Search feature names</label>
+        <input class="research-search" id="feature-search" type="search" placeholder="e.g. Battery, Temperature, Motor…">
+        <div class="feature-table-wrap"><table class="research-table"><thead><tr><th>Feature</th><th>Domain</th><th>Role</th></tr></thead><tbody id="feature-table-body"></tbody></table></div>
+        <p class="small">Excluded from X: Timestamp, Failure_Probability (target), Maintenance_Type, RUL, TTF and Component_Health_Score. Their availability at prediction time is not assumed.</p>
+      </article>
+      <article class="card research-card">
+        <div class="card-heading"><div><p class="eyebrow">DATA INTERPRETATION</p><h3>What this dataset can and cannot establish</h3></div></div>
+        <div class="research-grid two compact-grid">
+          <div><h4>Established in the current audit</h4><ul class="research-list"><li>175,393 records and 30 columns.</li><li>24 fixed operational candidate inputs.</li><li>Binary target documented as 0 = No Failure and 1 = Failure.</li><li>Chronological 80/20 evaluation split.</li></ul></div>
+          <div><h4>Still requiring source-level verification</h4><ul class="research-list"><li>How the failure label was generated and its prediction horizon.</li><li>When each operational feature becomes available.</li><li>Vehicle identifiers, component identity and observation independence.</li><li>Whether the data represents real operations or a synthetic/simulated process.</li></ul></div>
+        </div>
+      </article>
+      <p class="research-footnote">Dataset summary from the preserved Experiment 1 audit and reports. The raw CSV is not hosted on this website. Dataset provenance, label-generation protocol and prediction-time feature availability remain limitations.</p>
+    </section>
+
+    <section class="research-page" data-page="eda" hidden>
+      <div class="research-section-heading">
+        <div><p class="eyebrow">EXPERIMENT 1 · DESCRIPTIVE ANALYSIS</p><h2>Exploratory data analysis</h2></div>
+        <span class="neutral-tag">Evidence, not assumptions</span>
+      </div>
+      <div class="research-metrics">
+        <article class="card research-metric"><span>Strongest single-feature AUC</span><strong>0.5065</strong><small>SoC · orientation-neutral ROC-AUC</small></article>
+        <article class="card research-metric"><span>Largest absolute target correlation</span><strong>0.0057</strong><small>SoC · point-biserial correlation</small></article>
+        <article class="card research-metric"><span>Largest Cohen's d</span><strong>0.0190</strong><small>SoC · very small standardized difference</small></article>
+        <article class="card research-metric"><span>Features screened</span><strong>24</strong><small>Same fixed operational allowlist</small></article>
+      </div>
+      <article class="card research-card">
+        <div class="card-heading"><div><p class="eyebrow">UNIVARIATE SCREENING</p><h3>Single-feature ROC-AUC</h3></div><span class="neutral-tag">Chance reference = 0.500</span></div>
+        <p class="small">Orientation-neutral univariate ROC-AUC measures how well one feature ranks failure versus no-failure records, allowing either direction. Values close to 0.5 indicate near-chance separation.</p>
+        <div id="eda-auc-chart" class="research-chart tall-chart" role="img" aria-label="Univariate ROC AUC for all 24 operational features"></div>
+        <p class="research-callout">All 24 individual features are close to chance. The highest observed value is SoC at 0.5065. This does not prove that combinations of features contain no signal, but it gives no evidence of a useful standalone predictor.</p>
+      </article>
+      <div class="research-grid two">
+        <article class="card research-card">
+          <div class="card-heading"><div><p class="eyebrow">TEMPORAL CHECK</p><h3>Failure rate across the split</h3></div></div>
+          <div id="eda-temporal-chart" class="research-chart" role="img" aria-label="Failure rate in training and testing periods"></div>
+          <p class="small">The class prevalence is stable across the chronological split. A stable prevalence does not itself demonstrate predictive signal or independence between observations.</p>
+        </article>
+        <article class="card research-card">
+          <div class="card-heading"><div><p class="eyebrow">SECONDARY TARGET</p><h3>Maintenance_Type distribution</h3></div></div>
+          <div id="eda-maintenance-chart" class="research-chart" role="img" aria-label="Maintenance type class counts"></div>
+          <p class="small">Full dataset: None 70.104%, Preventive 14.962%, Corrective 9.922%, Predictive 5.012%. This is a separate multiclass target, not the Failure_Probability label.</p>
+        </article>
+      </div>
+      <article class="card research-card">
+        <div class="card-heading"><div><p class="eyebrow">RESEARCH INTERPRETATION</p><h3>What the EDA tells us</h3></div></div>
+        <div class="research-grid two compact-grid">
+          <div><h4>Observed</h4><ul class="research-list"><li>Failure and no-failure feature distributions overlap substantially.</li><li>No standardized mean difference reached |d| = 0.02.</li><li>The strongest linear association was 0.0057.</li><li>Single-feature ranking performance stayed near chance.</li></ul></div>
+          <div><h4>Implication</h4><ul class="research-list"><li>Do not claim that a sensor is a reliable failure indicator based on these results.</li><li>Investigate label construction, timing and feature availability.</li><li>Test multivariate signal only with leakage-safe validation.</li><li>Preserve negative findings instead of hiding them.</li></ul></div>
+        </div>
+      </article>
+      <p class="research-footnote">Statistics are reproduced from reports/06_Failure_Signal_Analysis.md and reports/07_Maintenance_Type_Signal_Analysis.md. Association does not establish causation. No raw observations or fabricated scatter points are displayed.</p>
+    </section>
+
+    <section class="research-page" data-page="models" hidden>
+      <div class="research-section-heading">
+        <div><p class="eyebrow">MODEL EVALUATION · EXPERIMENTS 1 &amp; 2</p><h2>Model laboratory</h2></div>
+        <span class="neutral-tag">Separate datasets · separate tasks</span>
+      </div>
+      <div class="research-callout prominent">Important: Experiment 1 predicts the binary Failure_Probability target in the EVIoT dataset. Experiment 2 classifies four fault categories in a separate NEV dataset. Their metrics must not be compared as if they were the same prediction task.</div>
+      <article class="card research-card">
+        <div class="card-heading"><div><p class="eyebrow">EXPERIMENT 1 · EVIOT-PREDICTIVEMAINT</p><h3>Failure_Probability baseline</h3></div><span class="neutral-tag">Chronological 80/20 split</span></div>
+        <p class="small">The majority reference predicts No Failure for every test row. Balanced Logistic Regression uses median imputation and standard scaling fitted only on the training partition.</p>
+        <div class="table-scroll"><table class="research-table"><thead><tr><th>Metric</th><th>Majority reference</th><th>Balanced Logistic Regression</th></tr></thead><tbody>
+          <tr><td>Accuracy</td><td>90.07%</td><td>50.05%</td></tr>
+          <tr><td>Failure precision</td><td>0.00%</td><td>9.76%</td></tr>
+          <tr><td>Failure recall</td><td>0.00%</td><td>48.91%</td></tr>
+          <tr><td>Failure F1</td><td>0.00%</td><td>16.27%</td></tr>
+          <tr><td>ROC-AUC</td><td>0.5000</td><td>0.4912</td></tr>
+          <tr><td>Average Precision</td><td>0.0993</td><td>0.0966</td></tr>
+        </tbody></table></div>
+        <div class="research-grid two compact-grid">
+          <div class="result-panel"><span>Logistic Regression confusion matrix</span><strong>[[15,854 · 15,743], [1,779 · 1,703]]</strong><small>Rows: actual No Failure / Failure. Columns: predicted No Failure / Failure.</small></div>
+          <div class="result-panel"><span>Current conclusion</span><strong>No useful baseline discrimination</strong><small>The balanced model raises failure recall but produces many false positives; its ROC-AUC is below chance on this split.</small></div>
+        </div>
+      </article>
+      <article class="card research-card">
+        <div class="card-heading"><div><p class="eyebrow">EXPERIMENT 2 · SEPARATE NEV DATASET</p><h3>Four-class fault diagnosis comparison</h3></div><span class="neutral-tag">3,300 supplied test rows</span></div>
+        <p class="small">This separate proof-of-concept task classifies Normal, Motor Fault, Inverter Fault and Battery Fault. The supplied split contains 7,700 training and 3,300 test records.</p>
+        <div class="table-scroll"><table class="research-table"><thead><tr><th>Model</th><th>Test accuracy</th><th>Macro F1</th><th>Macro OvR ROC-AUC</th></tr></thead><tbody>
+          <tr><td>Logistic Regression</td><td>98.09%</td><td>97.53%</td><td>0.999191</td></tr>
+          <tr class="selected-row"><td>Random Forest <span class="neutral-tag">Selected</span></td><td>99.42%</td><td>99.21%</td><td>0.999698</td></tr>
+          <tr><td>HistGradientBoosting</td><td>99.33%</td><td>99.08%</td><td>0.999759</td></tr>
+        </tbody></table></div>
+        <div id="model-comparison-chart" class="research-chart" role="img" aria-label="Experiment 2 test accuracy and macro F1"></div>
+        <p class="small">Random Forest was selected by highest mean training-only five-fold macro F1. The unusually separable class boundaries, missing vehicle IDs and timestamps, and unresolved dataset provenance limit generalisation claims.</p>
+      </article>
+      <div class="research-grid two">
+        <article class="card research-card">
+          <div class="card-heading"><div><p class="eyebrow">MODEL INTERPRETATION</p><h3>Random Forest feature importance</h3></div><span class="neutral-tag">Experiment 2</span></div>
+          <div id="model-importance-chart" class="research-chart" role="img" aria-label="Random Forest impurity feature importance"></div>
+          <p class="small">Training impurity importance from the saved final model. Importance is not causality or a physical failure mechanism.</p>
+        </article>
+        <article class="card research-card">
+          <div class="card-heading"><div><p class="eyebrow">TEST ERROR STRUCTURE</p><h3>Random Forest confusion matrix</h3></div></div>
+          <div class="matrix-wrap"><table class="matrix-table"><caption>Actual rows × predicted columns</caption><thead><tr><th></th><th>Normal</th><th>Motor</th><th>Inverter</th><th>Battery</th></tr></thead><tbody>
+            <tr><th>Normal</th><td class="matrix-good">1,500</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th>Motor</th><td>0</td><td class="matrix-good">600</td><td>0</td><td>0</td></tr>
+            <tr><th>Inverter</th><td>0</td><td>0</td><td class="matrix-good">599</td><td>1</td></tr>
+            <tr><th>Battery</th><td>0</td><td>0</td><td class="matrix-error">18</td><td class="matrix-good">582</td></tr>
+          </tbody></table></div>
+          <p class="small">Most test errors are Battery observations classified as Inverter. This matrix belongs only to the supplied NEV test split.</p>
+        </article>
+      </div>
+      <article class="card research-card">
+        <div class="card-heading"><div><p class="eyebrow">SCIENTIFIC LIMITATIONS</p><h3>Do not overinterpret high scores</h3></div></div>
+        <ul class="research-list"><li>Experiment 1 currently has no demonstrated useful failure-prediction baseline.</li><li>Experiment 2 is a separate supplied-data proof of concept; high test metrics do not establish real-world EV fleet performance.</li><li>NEV inputs are already normalized to approximately [0,1], but original normalization parameters are unknown.</li><li>Neither dataset establishes a validated prediction horizon, temporal generalisation or cross-vehicle generalisation.</li><li>RUL and quantified maintenance risk are not implemented.</li></ul>
+      </article>
+      <p class="research-footnote">All values are transcribed from the versioned experiment reports and saved metrics in the repository. The site does not retrain models or invent new evaluation results.</p>
+    </section>
+    <footer class="research-footer"><span><strong>EVision Research</strong> · Evidence-led engineering, transparent limitations.</span><a class="text-link" href="https://github.com/AaryaWaghmare7/EVision/tree/main/reports" target="_blank" rel="noopener noreferrer">Source reports on GitHub ↗</a></footer>
+  </main>
+</body>
+</html>
