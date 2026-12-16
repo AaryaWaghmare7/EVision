@@ -217,6 +217,18 @@ def create_app(model_path: str | Path = NEV_PIPELINE_PATH) -> FastAPI:
     def dashboard():
         return FileResponse(STATIC_DIR / "index.html")
 
+    @application.get("/dataset", include_in_schema=False)
+    def dataset_explorer_page():
+        return FileResponse(STATIC_DIR / "research.html")
+
+    @application.get("/eda", include_in_schema=False)
+    def exploratory_analysis_page():
+        return FileResponse(STATIC_DIR / "research.html")
+
+    @application.get("/models", include_in_schema=False)
+    def model_laboratory_page():
+        return FileResponse(STATIC_DIR / "research.html")
+
     @application.get("/analytics/reference")
     def analytics_reference():
         reference = load_dashboard_reference()
